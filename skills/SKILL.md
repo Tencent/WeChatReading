@@ -1,12 +1,12 @@
 ---
 name: weread-skills
-description: 微信读书助手 — 搜索书籍、管理书架、查看笔记划线、浏览书评、阅读统计、发现推荐好书
-version: 1.0.6
+description: 微信读书助手 — 搜索书籍、查看书架和有声书、将 HTML 文件导入微信读书书架阅读、查询个人资料与阅读统计、查看笔记和书评、发现推荐好书和朋友在读动态
+version: 1.0.7
 ---
 
 # WeRead — 微信读书助手
 
-通过 Agent API Gateway 调用微信读书接口，提供搜索、书架、笔记、书评和好书推荐等能力。
+通过 Agent API Gateway 调用微信读书接口，提供搜索、书架、HTML 文件导入、阅读统计、笔记、书评、推荐和朋友在读等能力。
 
 ## 支持的能力
 
@@ -14,12 +14,17 @@ version: 1.0.6
 |------|------|----------|----------|
 | 搜索书籍 | 在书城搜索 | "帮我搜一下三体" | `search.md` |
 | 书籍信息 | 查看书籍详情、章节目录、阅读进度 | "这本书有多少章" "我读到哪了" | `book.md` |
+| 有声书/专辑信息 | 查看专辑介绍、集数和我的收听状态 | "看看这张有声书专辑的详情" | `album.md` |
+| 单书阅读明细 | 查看我对某本书的逐日阅读时长、起读和读完日期、阅读天数及笔记数 | "我哪天读了这本书、读了多久？" | `book.md` |
 | 书架管理 | 查看书架 | "看看我的书架" | `shelf.md` |
+| HTML 文件导入（`html_import`） | 仅将用户指定的 `.html` 文件导入当前用户书架 | "把附件里的 HTML 文件导入微信读书" "把旅行手记.html 放到我的书架上" | [html_import.md](html_import.md) |
+| 用户基本信息 | 获取当前用户的昵称、头像和签名 | "我的昵称和头像是什么？" | `profile.md` |
 | 阅读统计 | 阅读时长、天数、偏好分析、阅读统计摘要 | "我这个月读了多久" "今年读了几本书" | `readdata.md` |
 | 笔记划线 | 查看个人笔记数量与内容，包括划线、想法/点评、书签数量 | "看看我在三体里的笔记" "导出我的划线" "在这本书有多少笔记" | `notes.md` |
-| 章节热门划线 | 查看书籍/章节热门划线、划线热度及划线下想法 | "看看这章有什么热门划线" "这段话下面有什么想法" | `notes.md` |
+| 热门划线 | 查看全书或指定章节的热门划线及划线人数 | "看看这本书有什么热门划线" "看看这章有什么热门划线" | `notes.md` |
 | 书籍点评 | 查看书籍的公开点评 | "三体这本书有什么点评？" "看看推荐的点评" | `review.md` |
 | 推荐好书 | 个性化推荐/相似推荐 | "给我推荐几本书" | `discover.md` |
+| 朋友在读（`get_friend_reading`） | 查看发现页可见的好友阅读动态，按更新时间从新到旧展示 | "朋友们最近在读什么书？" | [discover.md](discover.md) |
 
 根据用户意图参考对应说明文件了解接口参数、回包结构和工作流。
 
@@ -37,7 +42,7 @@ POST https://i.weread.qq.com/api/agent/gateway
 
 - Header：`Authorization: Bearer $WEREAD_API_KEY`
 - `WEREAD_API_KEY` 从环境变量获取，格式 `wrk-xxxxxxxx`
-- 若未设置，提示用户：`export WEREAD_API_KEY=<你的apikey>`
+- 若未设置，先用普通话告知用户需要完成微信读书账号连接；确实需要用户自行配置时，再给出准确操作 `export WEREAD_API_KEY=<你的apikey>`，说明这是连接个人阅读记录的凭证，不要让用户把凭证发到对话里
 - API Key 绑定用户身份（vid），需要用户身份的接口会自动注入，无需手动传 vid
 
 ### 请求格式
@@ -50,7 +55,7 @@ POST https://i.weread.qq.com/api/agent/gateway
 curl -X POST "https://i.weread.qq.com/api/agent/gateway" \
   -H "Authorization: Bearer $WEREAD_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"api_name": "/store/search", "keyword": "三体", "scope": 10, "context": "帮我搜一下三体", "skill_version": "1.0.6"}'
+  -d '{"api_name": "/store/search", "keyword": "三体", "scope": 10, "context": "帮我搜一下三体", "skill_version": "1.0.7"}'
 ```
 
 ### 请求 few-shot
@@ -58,19 +63,19 @@ curl -X POST "https://i.weread.qq.com/api/agent/gateway" \
 **正确：业务参数平铺在 body 顶层。**
 
 ```json
-{"api_name":"/user/notebooks","count":100,"skill_version":"1.0.6"}
+{"api_name":"/user/notebooks","count":100,"skill_version":"1.0.7"}
 ```
 
 **正确：下一页继续平铺 `lastSort`。**
 
 ```json
-{"api_name":"/user/notebooks","count":100,"lastSort":1516907353,"skill_version":"1.0.6"}
+{"api_name":"/user/notebooks","count":100,"lastSort":1516907353,"skill_version":"1.0.7"}
 ```
 
 **错误：不要把业务参数包在 `params` 内。**
 
 ```json
-{"api_name":"/user/notebooks","params":{"count":100,"lastSort":1516907353},"skill_version":"1.0.6"}
+{"api_name":"/user/notebooks","params":{"count":100,"lastSort":1516907353},"skill_version":"1.0.7"}
 ```
 
 上面的错误写法会导致 `count`、`lastSort` 未被转发，后端按默认值返回第一页，看起来像分页失效。
@@ -83,11 +88,11 @@ curl -X POST "https://i.weread.qq.com/api/agent/gateway" \
 
 ### 通用规则
 
-1. **版本上报**：每次请求 body 必须包含 `"skill_version": "1.0.6"`（取本文件顶部 version 字段的值），用于服务端提示版本更新。如果回包中出现 `upgrade_info`，它只是非阻塞升级通知：先使用同一回包中的业务数据完成当前用户请求，再简要提示用户后续可升级。不要暂停、重试或重新执行当次请求，也不要未经用户授权下载或替换文件。
-2. **参数平铺**：业务参数必须和 `api_name`、`skill_version` 放在同一层；不要包在 `params`、`data`、`body` 等对象里。只有接口文档明确声明的数组/对象字段（如 `/book/readreviews` 的 `reviews`）才允许作为业务字段传入。
+1. **版本上报**：每次请求 body 必须包含 `"skill_version": "1.0.7"`（取本文件顶部 version 字段的值），用于服务端提示版本更新。如果回包中出现 `upgrade_info`，它只是非阻塞升级通知：先使用同一回包中的业务数据完成当前用户请求，再简要提示用户后续可升级。不要暂停、重试或重新执行当次请求，也不要未经用户授权下载或替换文件。
+2. **参数平铺**：业务参数必须和 `api_name`、`skill_version` 放在同一层；不要包在 `params`、`data`、`body` 等对象里。只有接口文档明确声明的数组/对象字段才允许作为业务字段传入。
 3. **能力文档预检**：调用任何接口前，必须先根据「支持的能力」表阅读对应说明文件（如阅读统计先读 `readdata.md`，书架先读 `shelf.md`），确认接口参数、字段含义、单位、计数口径和工作流；禁止仅凭字段名或经验猜测含义。
 4. **字段解释优先级**：解释接口回包时，以对应说明文件中的字段说明为准；如果回包字段名和直觉含义冲突，必须服从说明文件，不得直接翻译字段名。
-5. **bookId 解析**：用户输入书名时，先调 `/store/search` 获取 bookId，再执行后续操作
+5. **bookId 解析**：按书名查找已有书籍时，先调 `/store/search` 获取 bookId。导入 HTML 文件无需搜书，先按 [html_import.md](html_import.md) 校验文件，成功后使用 `/html/import` 返回的 `bookId`。
 6. **书架数量**：使用 `/shelf/sync` 回答“书架有多少本书/多少条目”时，必须按 `books.length + albums.length + (mp 非空 ? 1 : 0)` 计算；`albums[]` 是专辑/有声书，也属于书架里的书，详细规则见 `shelf.md`
 7. **结果展示**：列表用编号展示方便选择；搜索结果重点展示书名、作者、评分；展示接口回包信息时，字段**禁止**直接翻译，应该参考文件中的说明内容提供
 8. **上下文衔接**：对话中记住已查询的 bookId，后续操作无需用户重复提供

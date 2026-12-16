@@ -2,7 +2,26 @@
 
 ## 说明
 
-通过组合 `/shelf/sync`、`/book/getprogress`、`/user/notebooks` 获取用户阅读概况。
+通过 `/user` 获取当前用户的基本信息；通过组合 `/shelf/sync`、`/book/getprogress`、`/user/notebooks` 获取阅读概况。
+
+## 当前用户基本信息
+
+调用 `/user`，无需传业务参数：
+
+```json
+{"api_name":"/user","skill_version":"1.0.7"}
+```
+
+Gateway 使用 API Key 绑定的用户身份同时填写 `vid` 和 `userVid`。调用方不能指定其他用户，传入的 `userVid`、`refresh` 等额外参数不会转发。回包仅保留以下字段：
+
+| 字段 | 用途 |
+|------|------|
+| `userVid` | 当前用户 ID |
+| `name` | 当前用户昵称 |
+| `avatar` | 当前用户头像 URL |
+| `signature` | 用户签名；为空时不补写或猜测 |
+
+原始 `/user` 回包中的性别、地区和社交关系等信息不会透出。此接口只查询 API Key 绑定的当前用户，不用于查询他人资料。
 
 ## 核心约束
 

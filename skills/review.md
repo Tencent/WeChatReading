@@ -19,7 +19,7 @@
 |------|------|------|------|
 | `bookId` | string | 是 | 书籍 ID |
 | `reviewListType` | int | 否 | 筛选类型：0=全部, 1=推荐, 2=不行, 3=最新, 4=一般。默认 0 |
-| `count` | int | 否 | 每页数量，默认 20 |
+| `count` | int | 否 | 每页数量，默认 20，最多 20。接近上限时按剩余条数缩减，使 `maxIdx + count` 不超过 100 |
 | `maxIdx` | int | 否 | 翻页偏移，默认 0 |
 | `synckey` | int | 否 | 翻页游标，默认 0 |
 
@@ -28,7 +28,7 @@
 | 字段 | 说明 |
 |------|------|
 | `synckey` | 翻页游标（下次请求传入） |
-| `reviewsCnt` | 点评总数 |
+| `reviewsCnt` | 点评总数，可能大于可拉取的 100 条 |
 | `recentTotalCnt` | 最新点评数 |
 | `reviewsHasMore` | 是否有更多点评（1=有） |
 | `reviewsHas5Star` | 是否有五星推荐点评（1=有） |
@@ -73,7 +73,7 @@
    - 用户要看差评的传 `reviewListType=2`
    - 用户要看一般的传 `reviewListType=4`
 3. 每条点评展示：评论者昵称、评分星级、点评内容（长内容截取摘要）。
-4. 翻页：用上一页最后一条的 `idx` 作为 `maxIdx`，带上 `synckey`。
+4. `reviewsHasMore=1` 时，用上一页最后一条的 `idx` 作为 `maxIdx`，带上 `synckey` 并保留 `reviewListType`。最多拉取前 100 条。返回第 100 条时，`reviewsHasMore=0`。`maxIdx >= 100` 时返回空页。
 
 ## 输出格式
 - 点评列表每条清晰分隔

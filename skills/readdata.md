@@ -36,6 +36,12 @@
 | `readStat[].stat` | 统计项名称，常见为 `读过`、`读完`、`阅读`、`笔记` |
 | `readStat[].counts` | 统计值文案，如 `12本`、`45天`、`120条` |
 | `readStat[].scheme` | 对应统计项的 App 跳转链接，可能为空 |
+| `shareInfo.hadReadingCount` | 本周期“读过”的 ID 数，包含阅读明细、阅读状态和有声专辑进度合并后的结果 |
+| `shareInfo.hadReadingBookIds` | “读过”中的非有声专辑 ID；包含电子书，也可能包含公众号、云书等阅读内容；按 ID 排序 |
+| `shareInfo.hadReadingAlbumIds` | “读过”中的有声专辑 ID，按 ID 排序 |
+| `shareInfo.finishReadingCount` | 本周期“读完”的内容数 |
+| `shareInfo.finishReadingBookIds` | “读完”中的非有声专辑 ID，按 ID 排序 |
+| `shareInfo.finishReadingAlbumIds` | “读完”中的有声专辑 ID，按 ID 排序 |
 | `preferCategory` | 偏好阅读分类数组，最多 8 个；不足时可能补充默认分类占位 |
 | `preferCategory[].categoryId` | 分类 ID |
 | `preferCategory[].categoryTitle` | 分类名称 |
@@ -45,7 +51,7 @@
 | `preferCategory[].readingTime` | 该分类阅读时长（秒） |
 | `preferCategory[].readingCount` | 该分类阅读本数 |
 | `preferCategory[].categoryType` | 分类类型标记，普通分类为 0，部分特殊分类会返回 1 或 2 |
-| `preferCategoryWord` | 偏好分类文案，如 `偏好阅读文学`；年度报告场景可能改为固定文案 `偏好阅读` |
+| `preferCategoryWord` | 偏好分类文案，如 `偏好阅读文学` |
 | `preferTime` | 24 小时阅读时段分布数组，值为秒数。注意输出顺序从 6 点开始，依次到次日 5 点，不是从 0 点开始 |
 | `preferTimeWord` | 偏好时段文案。总偏好时段数据不足 10 小时时可能不返回；常见文案如 `偏好上午阅读`、`偏好白天阅读`、`偏好夜间阅读`、`汲取新知，昼夜不倦` |
 | `preferAuthor` | 偏好作者数组。只有作者数据达到展示阈值时返回 |
@@ -70,14 +76,14 @@
 | `registTime` | 用户注册时间戳 |
 | `medals` | 勋章数组；可展示勋章不少于 3 个时返回 |
 | `preferBooks` | 偏好阅读书籍卡片数组，包含书籍、推荐理由和偏好类型等信息 |
-| `yearReport` | 年度报告入口数组。`overall` 可能返回多年的入口，`annually` 可能返回当前年份入口；`times` 为该年 12 个月阅读/收听时长数组 |
 | `recordReadingTime` | 总朗读/记录类阅读时长（秒），目前主要在 `overall` 模式下汇总返回 |
 | `readRecordsWord` | 书籍分布模块标题文案，当前固定为 `书籍分布` |
 | `readDistributionWord` | 点评分布模块标题文案，当前固定为 `点评分布` |
-| `readTimeGears` | 阅读时长档位数组，当前为 `[60, 1800, 3600, 10800, 18000]`，用于前端展示分段 |
-| `styleType` | 样式类型，常见为 `normal`；年度报告场景可能返回特殊样式 |
 
-> 年度报告相关字段（如 `annualList2023`、`preferBooks2023`、2025 年报模块字段等）会随活动配置变化，不作为通用阅读统计字段依赖。
+查询某年读过或读完的书目时，使用 `mode=annually`，将 `baseTime` 设为目标年份内的时间戳。按用户问题从 `shareInfo` 选择对应列表，不要用当前书架代替历史书目，也不要将“读过”计为“读完”。
+
+- 对 `hadReadingBookIds`、`finishReadingBookIds` 中的书籍，用 `bookId` 调用 `/book/info` 查询资料，或调用 `/book/readinfo` 查询逐日阅读明细。
+- 对 `hadReadingAlbumIds`、`finishReadingAlbumIds` 中的专辑，用 `albumId` 调用 `/album/info` 查询资料及收听状态。
 
 ## 周期特点与区间组合
 
