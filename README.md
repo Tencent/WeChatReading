@@ -1,6 +1,6 @@
 # 微信读书 Skills
 
-为 AI Agent 提供微信读书能力，支持搜书、查看书架、导入 HTML 文件、导出笔记、查询阅读统计和浏览朋友在读动态等功能。
+为 AI Agent 提供微信读书能力，支持搜书、查看书架、导入 HTML 或 Markdown 文件、导出笔记、查询阅读统计和浏览朋友在读动态等功能。
 
 ## 安装
 
@@ -31,6 +31,7 @@ export WEREAD_API_KEY=wrk-xxxxxxxx
 "这张有声书专辑我听到哪一集了？"
 "看看我的书架"
 "把附件中的旅行手记.html 导入微信读书书架"
+"把读书笔记.md 放到我的微信读书书架上"
 "我的微信读书昵称和签名是什么？"
 "我这个月读了多久"
 "导出我在这本书里的划线"
@@ -49,7 +50,7 @@ export WEREAD_API_KEY=wrk-xxxxxxxx
 | 有声书/专辑信息 | 专辑介绍、集数、收听进度和时长 | [`album.md`](skills/album.md) |
 | 单书阅读明细 | 逐日阅读时长、阅读天数、起读和读完日期、笔记数 | [`book.md`](skills/book.md) |
 | 书架管理 | 查看书架（电子书 + 有声书 + 文章收藏） | [`shelf.md`](skills/shelf.md) |
-| HTML 文件导入 | 把指定的 `.html` 附件或本地文件导入微信读书书架阅读 | [`html_import.md`](skills/html_import.md) |
+| 文件导入 | 把指定的 HTML（`.html`）或 Markdown（`.md`、`.markdown`）附件或本地文件导入微信读书书架阅读 | [`file_import.md`](skills/file_import.md) |
 | 用户基本信息 | 当前用户的昵称、头像和签名 | [`profile.md`](skills/profile.md) |
 | 笔记划线 | 笔记概览、划线内容、个人想法 | [`notes.md`](skills/notes.md) |
 | 热门划线 | 全书或指定章节的热门划线及划线人数 | [`notes.md`](skills/notes.md) |
