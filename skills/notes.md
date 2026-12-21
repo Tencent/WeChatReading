@@ -174,9 +174,9 @@
 |------|------|------|------|
 | `reviewId` | string | 是 | 想法/评论 ID |
 | `commentsCount` | int | 否 | 拉取评论数量，默认 10 |
-| `commentsDirection` | int | 否 | 评论排序方向：0=倒序, 1=正序 |
+| `commentsDirection` | int | 否 | 评论排序方向，0=倒序，1=正序，默认 1 |
 | `likesCount` | int | 否 | 拉取点赞数量，默认 10 |
-| `likesDirection` | int | 否 | 点赞排序方向：0=倒序 |
+| `likesDirection` | int | 否 | 点赞排序方向，默认 0（倒序） |
 | `synckey` | int | 否 | 增量同步 key，默认 0 |
 
 **回包：**

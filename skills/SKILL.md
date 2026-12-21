@@ -51,6 +51,7 @@ POST https://i.weread.qq.com/api/agent/gateway
 - **Method**：POST
 - **Content-Type**：application/json
 - **Body**：JSON，`api_name` 指定接口，其余为接口参数，**每次请求必须带 `skill_version`**
+- 可选参数未提供或为 `null` 时，Gateway 会填入接口声明的默认值。没有默认值的参数会省略。显式传入的 `0` 按接口规则处理，例如搜索全部时传 `scope=0`。
 
 ```bash
 curl -X POST "https://i.weread.qq.com/api/agent/gateway" \
